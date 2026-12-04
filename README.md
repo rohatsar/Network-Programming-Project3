@@ -1,82 +1,73 @@
-# Remote File Processing System (REST API + TCP File Transfer + RPC + WebSocket)
+# CEN437 Project 3 - Remote File Processing
 
-**Student Name:** Rohat Sarıgül  
-**Student ID:** 2022556051  
-**Course:** CEN437 - Network Programming  
+Name: Rohat Sarigul  
+Student ID: 2022556051  
 
-## Overview
+## About
 
-This project implements a multi-service file processing system in Python. Clients create jobs through a REST API, upload input files over a raw TCP socket with SHA-256 verification, trigger asynchronous processing on a separate RPC worker, and download the generated JSON report. An optional WebSocket server provides real-time job monitoring in the browser.
+In this project, I built a small file processing system using Python. The client creates a job over HTTP, sends the file via TCP, and waits for the worker to finish. After processing, the client downloads the JSON report. I also added a simple WebSocket page to watch jobs live.
 
-## System Architecture
+## Files
 
-| Component | File | Protocol | Default Port | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| **API & File Server** | `api_server.py` | HTTP (Flask) | `5000` | Manages job lifecycle, metadata, and REST endpoints. |
-| **TCP File Transfer** | `api_server.py` | Raw TCP | `5001` | Handles length-prefixed JSON headers + binary upload/download with SHA-256 checks. |
-| **RPC Worker** | `rpc_worker.py` | Raw TCP (JSON-RPC) | `5002` | Executes `text_report` (`.txt`) and `csv_summary` (`.csv`) jobs and writes JSON reports. |
-| **Live Monitor (Bonus)** | `api_server.py` + `monitor.html` | WebSocket (RFC 6455) | `5003` | Pushes live job state transitions and counters to connected browsers. |
-| **CLI Client** | `client.py` | HTTP + TCP | — | End-to-end command-line client for creating, uploading, running, and downloading jobs. |
-| **Protocol Helper** | `protocol.py` | — | — | Shared 4-byte length-prefixed JSON framing and streaming utilities. |
+- `api_server.py`: Runs the Flask REST API on port 5000, TCP file server on port 5001, and WebSocket server on port 5003.
+- `rpc_worker.py`: Listens on port 5002 and runs `text_report` or `csv_summary` on uploaded files.
+- `client.py`: Command-line tool to test the whole flow from start to finish.
+- `protocol.py`: Helper functions for 4-byte length-prefixed JSON messages and file streaming.
+- `monitor.html`: Simple web page that connects to port 5003 and shows live job logs.
 
-## Requirements
+## Setup
 
-- Python 3.10+
-- Flask (`pip install flask`)
+You need Python 3 and Flask:
 
-*(All TCP, RPC, SHA-256, and WebSocket features use Python's standard library.)*
-
-## How to Run
-
-Open three separate terminals in the project directory and start the services in order:
-
-**1. Start the RPC Worker (Port 5002):**
 ```bash
+pip install flask
+Everything else uses the built-in Python libraries.
+
+Running the Project
+Open 3 terminals in the project folder.
+
+First, start the worker:
+
+Bash
 python rpc_worker.py
-2. Start the API, File Transfer & WebSocket Server (Ports 5000, 5001, 5003):
+Next, start the main server:
 
 Bash
 python api_server.py
-3. Run the CLI Client:
+Then run the client:
 
 Bash
-# List supported operations
 python client.py --list
-
-# Run a text report job
 python client.py --op text_report --file ornek.txt
-
-# Run a CSV summary job
 python client.py --op csv_summary --file ornek_utf8.csv
-4. Live Monitor (Optional Bonus):
-Open monitor.html directly in a web browser while api_server.py is running. It connects to ws://127.0.0.1:5003 and displays live job counts and event logs.
+If you want to see the live monitor, just open monitor.html in your browser while the server is running.
 
-REST API Endpoints
-GET /api/operations — Lists available operations and allowed file extensions.
+Endpoints
+GET /api/operations - lists available operations
 
-POST /api/jobs — Creates a new job (WAITING_FOR_UPLOAD).
+POST /api/jobs - creates a new job
 
-GET /api/jobs/<job_id> — Returns current job status and metadata.
+GET /api/jobs/<job_id> - checks job status
 
-POST /api/jobs/<job_id>/run — Starts asynchronous RPC processing (PROCESSING).
+POST /api/jobs/<job_id>/run - tells the worker to process the file
 
-GET /api/jobs/<job_id>/result — Returns the completed JSON report (COMPLETED).
+GET /api/jobs/<job_id>/result - returns the finished JSON result
 
-Test Verification (T01–T08)
-All test scenarios were executed and verified with screenshots included in the submission:
+Tests (T01 - T08)
+Screenshots for all tests are in the zip file:
 
-T01 (T01.png): Operation discovery (GET /api/operations) and job creation (WAITING_FOR_UPLOAD).
+T01.png: Listed operations and created a job (WAITING_FOR_UPLOAD).
 
-T02 (T02.png): TCP file upload with SHA-256 verification (READY), execution trigger (PROCESSING), polling, and completion (COMPLETED).
+T02.png: Uploaded ornek.txt over TCP, checked SHA-256, ran the job, and waited until COMPLETED.
 
-T03 (T03.png): End-to-end execution of both text_report and csv_summary across worker, server, and client terminals.
+T03.png: Ran both text_report and csv_summary and checked the worker and server terminals.
 
-T04 (T04.png): Verification of downloaded JSON report content (downloads/<job_id>_csv_summary.json).
+T04.png: Opened the downloaded csv_summary.json file to verify its content.
 
-T05 (T05.png): Error handling for invalid requests (unknown operation, unknown job, unsupported extension, malformed REST JSON, run before upload, >10 MiB file, SHA-256 mismatch, malformed TCP JSON) while server remains operational.
+T05.png: Sent invalid requests (bad operation, missing job, wrong extension, bad JSON, >10 MiB file, wrong hash, run before upload). The server returned errors and did not crash.
 
-T06 (T06.png): Concurrent execution of two independent clients with separate job_ids and isolated report downloads.
+T06.png: Started two clients at the same time. Both finished with their own job IDs and downloaded the right reports.
 
-T07 (T07.png): Mid-upload client disconnect handling — job stays WAITING_FOR_UPLOAD, partial file is cleaned up, disconnect is logged in data/server.log, and server stays healthy.
+T07.png: Closed the TCP connection mid-upload. The partial file was deleted, the job stayed WAITING_FOR_UPLOAD, and the disconnect was saved in data/server.log.
 
-T08 (T08.png): Bonus WebSocket live monitor (monitor.html) showing real-time connection, job counters, and full lifecycle events over port 5003.
+T08.png: Opened monitor.html and ran two jobs. The counters and live event list updated in real time over port 5003.
