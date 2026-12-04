@@ -1,73 +1,31 @@
-# CEN437 Project 3 - Remote File Processing
+CEN437 Project 3
 
-Name: Rohat Sarigul  
-Student ID: 2022556051  
+Rohat Sarigul - 2022556051
 
-## About
+## What this project does
 
-In this project, I built a small file processing system using Python. The client creates a job over HTTP, sends the file via TCP, and waits for the worker to finish. After processing, the client downloads the JSON report. I also added a simple WebSocket page to watch jobs live.
+For this assignment, I wrote a Python program that processes text and CSV files over a network. The idea is pretty straightforward. A client sends a request to create a job over HTTP, then sends the actual file through a TCP socket. After that, a separate worker picks up the job, runs the calculation, and saves a JSON report. When the worker is done, the client pulls the report back down. I also made a small HTML page that uses WebSockets so I can watch what is happening in my browser while the jobs run.
 
-## Files
+## How the code is split up
 
-- `api_server.py`: Runs the Flask REST API on port 5000, TCP file server on port 5001, and WebSocket server on port 5003.
-- `rpc_worker.py`: Listens on port 5002 and runs `text_report` or `csv_summary` on uploaded files.
-- `client.py`: Command-line tool to test the whole flow from start to finish.
-- `protocol.py`: Helper functions for 4-byte length-prefixed JSON messages and file streaming.
-- `monitor.html`: Simple web page that connects to port 5003 and shows live job logs.
+I kept the code in five main files. The main server is `api_server.py`, and it handles the Flask API on port 5000, the TCP file server on port 5001, and the WebSocket part on port 5003. The worker is in `rpc_worker.py` on port 5002, and it does the actual work for `text_report` and `csv_summary`. To test everything, I wrote a command-line client in `client.py`. Both the server and the client share some helper functions in `protocol.py` for framing JSON messages and reading files in chunks. Finally, `monitor.html` is the browser page for the bonus part.
 
-## Setup
+## How to run it
 
-You need Python 3 and Flask:
+You only need Python 3 and Flask (`pip install flask`). The rest of the code just uses the standard Python library, so you do not need to install anything else.
 
-```bash
-pip install flask
-Everything else uses the built-in Python libraries.
+To run the whole thing, open three terminals in the project folder. In the first terminal, start the worker with `python rpc_worker.py`. In the second terminal, start the server with `python api_server.py`. Once both of them are up, you can use the third terminal to run the client.
 
-Running the Project
-Open 3 terminals in the project folder.
+For example, you can list the operations with `python client.py --list`. To process a text file, run `python client.py --op text_report --file ornek.txt`. For a CSV file, run `python client.py --op csv_summary --file ornek_utf8.csv`. If you want to see the browser monitor, just open `monitor.html` after starting the server.
 
-First, start the worker:
+## API routes
 
-Bash
-python rpc_worker.py
-Next, start the main server:
+The Flask server has five routes. `GET /api/operations` shows which operations are supported. `POST /api/jobs` creates a new job and gives back a job ID. `GET /api/jobs/<job_id>` lets you check the current status of a job. `POST /api/jobs/<job_id>/run` tells the worker to start processing the uploaded file. When the job is finished, `GET /api/jobs/<job_id>/result` returns the JSON report.
 
-Bash
-python api_server.py
-Then run the client:
+## Test notes (T01 to T08)
 
-Bash
-python client.py --list
-python client.py --op text_report --file ornek.txt
-python client.py --op csv_summary --file ornek_utf8.csv
-If you want to see the live monitor, just open monitor.html in your browser while the server is running.
+I ran all the tests and put the screenshots in the zip archive.
 
-Endpoints
-GET /api/operations - lists available operations
+In `T01.png`, I listed the operations and created a new job, which started in the `WAITING_FOR_UPLOAD` state. In `T02.png`, I uploaded `ornek.txt` over TCP, verified the SHA-256 hash, ran the job, and waited until it reached `COMPLETED`. In `T03.png`, I ran both `text_report` and `csv_summary` so you can see the worker and server logs working together. In `T04.png`, I printed the downloaded `csv_summary.json` file to make sure the numbers matched the API output.
 
-POST /api/jobs - creates a new job
-
-GET /api/jobs/<job_id> - checks job status
-
-POST /api/jobs/<job_id>/run - tells the worker to process the file
-
-GET /api/jobs/<job_id>/result - returns the finished JSON result
-
-Tests (T01 - T08)
-Screenshots for all tests are in the zip file:
-
-T01.png: Listed operations and created a job (WAITING_FOR_UPLOAD).
-
-T02.png: Uploaded ornek.txt over TCP, checked SHA-256, ran the job, and waited until COMPLETED.
-
-T03.png: Ran both text_report and csv_summary and checked the worker and server terminals.
-
-T04.png: Opened the downloaded csv_summary.json file to verify its content.
-
-T05.png: Sent invalid requests (bad operation, missing job, wrong extension, bad JSON, >10 MiB file, wrong hash, run before upload). The server returned errors and did not crash.
-
-T06.png: Started two clients at the same time. Both finished with their own job IDs and downloaded the right reports.
-
-T07.png: Closed the TCP connection mid-upload. The partial file was deleted, the job stayed WAITING_FOR_UPLOAD, and the disconnect was saved in data/server.log.
-
-T08.png: Opened monitor.html and ran two jobs. The counters and live event list updated in real time over port 5003.
+For `T05.png`, I sent a bunch of bad requests like a wrong operation name, a fake job ID, a bad file extension, broken JSON, a file over 10 MiB, a wrong hash, and running a job before uploading. The server caught all of them and stayed up. For `T06.png`, I ran two clients at the exact same time, and both of them finished with their own job IDs and reports. For `T07.png`, I cut the TCP connection in the middle of an upload. The server deleted the half-written file, kept the job in `WAITING_FOR_UPLOAD`, wrote the disconnect to `data/server.log`, and kept running. Last, in `T08.png`, I opened `monitor.html` and ran two jobs to show the counters and event feed updating over port 5003.
