@@ -65,4 +65,4 @@ Screenshots:
 - T05.png (T05): I sent a bunch of bad requests (wrong op, fake job, bad file type, broken JSON, >10 MiB file, wrong hash, run before upload). The server caught all of them and still returned HTTP 200 at the end.
 - T06.png (T06): I ran two clients at the same time in two windows. Both got their own job IDs and downloaded their own reports.
 - T07.png (T07): I cut the TCP connection during an upload. The half file was deleted, the job stayed `WAITING_FOR_UPLOAD`, and the drop was in `data/server.log`.
-- T08.png (T08): This is the bonus WebSocket page (`monitor.html`) on port 5003. The cou
+- T08.png (T08): This is the bonus WebSocket page (`monitor.html`) on port 5003. The counts and log updated live while two jobs ran.
