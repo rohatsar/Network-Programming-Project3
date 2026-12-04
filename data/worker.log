@@ -1,0 +1,21 @@
+[2026-12-04 12:53:57] [WORKER] [-] listening 127.0.0.1:5002 (DATA_DIR=C:\Users\Rohat\Desktop\Lesson Notes\Çukurova Üniversitesi\4.Class\Güz Dönemi\Network Programming\3.project\data)
+[2026-12-04 12:54:11] [WORKER] [35fc887fa04c] req=1e0a13453a22 op=text_report file=jobs/35fc887fa04c/ornek.txt
+[2026-12-04 12:54:11] [WORKER] [35fc887fa04c] done report=text_report.json
+[2026-12-04 12:54:11] [WORKER] [d77eb7317f6e] req=89adda7f4a0f op=csv_summary file=jobs/d77eb7317f6e/ornek.csv
+[2026-12-04 12:54:11] [WORKER] [d77eb7317f6e] fail: INVALID_UTF8 - CSV file is not valid UTF-8.
+[2026-12-04 12:56:10] [WORKER] [2bee4ee4695f] req=8a2a5254fd6a op=csv_summary file=jobs/2bee4ee4695f/ornek_utf8.csv
+[2026-12-04 12:56:10] [WORKER] [2bee4ee4695f] done report=csv_summary.json
+[2026-12-04 13:10:33] [WORKER] [88bc15b5bb78] req=dca19ef4f08d op=text_report file=jobs/88bc15b5bb78/ornek.txt
+[2026-12-04 13:10:33] [WORKER] [88bc15b5bb78] done report=text_report.json
+[2026-12-04 13:10:34] [WORKER] [7f7078fe3d60] req=8dc6d2fef5a0 op=csv_summary file=jobs/7f7078fe3d60/ornek_utf8.csv
+[2026-12-04 13:10:34] [WORKER] [7f7078fe3d60] done report=csv_summary.json
+[2026-12-04 13:24:30] [WORKER] [d7cae0d18636] req=4c51066002f3 op=text_report file=jobs/d7cae0d18636/ornek.txt
+[2026-12-04 13:24:30] [WORKER] [f97e823e7ce8] req=496d76c9d30f op=csv_summary file=jobs/f97e823e7ce8/ornek_utf8.csv
+[2026-12-04 13:24:30] [WORKER] [d7cae0d18636] done report=text_report.json
+[2026-12-04 13:24:30] [WORKER] [f97e823e7ce8] done report=csv_summary.json
+[2026-12-04 13:30:13] [WORKER] [-] listening 127.0.0.1:5002 (DATA_DIR=C:\Users\Rohat\Desktop\Lesson Notes\Çukurova Üniversitesi\4.Class\Güz Dönemi\Network Programming\3.project\data)
+[2026-12-04 14:06:10] [WORKER] [-] listening 127.0.0.1:5002 (DATA_DIR=C:\Users\Rohat\Desktop\Lesson Notes\Çukurova Üniversitesi\4.Class\Güz Dönemi\Network Programming\3.project\data)
+[2026-12-04 14:06:22] [WORKER] [a88e32593745] req=f3de26d525ce op=text_report file=jobs/a88e32593745/ornek.txt
+[2026-12-04 14:06:22] [WORKER] [a88e32593745] done report=text_report.json
+[2026-12-04 14:06:22] [WORKER] [ddf67a1ec6bb] req=b9c82042d265 op=csv_summary file=jobs/ddf67a1ec6bb/ornek_utf8.csv
+[2026-12-04 14:06:22] [WORKER] [ddf67a1ec6bb] done report=csv_summary.json

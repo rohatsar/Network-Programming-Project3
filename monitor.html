@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Job Monitor (WS :5003)</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #121212; color: #eee; margin: 24px; }
+    h1 { margin-bottom: 6px; }
+    #conn { font-size: 14px; margin-bottom: 18px; color: #f39c12; }
+    .cards { display: flex; gap: 14px; margin-bottom: 20px; }
+    .card { background: #1e1e1e; padding: 14px 20px; border-radius: 8px; min-width: 110px; border: 1px solid #333; }
+    .card span { display: block; font-size: 26px; font-weight: bold; margin-top: 4px; }
+    #log { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; padding: 12px; height: 340px; overflow-y: auto; font-family: monospace; font-size: 13px; }
+    .row { padding: 4px 0; border-bottom: 1px solid #262626; }
+    .ev { font-weight: bold; color: #4fc3f7; }
+    .FAILED { color: #e74c3c; }
+    .COMPLETED { color: #2ecc71; }
+  </style>
+</head>
+<body>
+  <h1>Live Job Monitor</h1>
+  <div id="conn">Connecting to ws://127.0.0.1:5003 ...</div>
+
+  <div class="cards">
+    <div class="card">Total<span id="c-total">0</span></div>
+    <div class="card">Active<span id="c-active">0</span></div>
+    <div class="card">Completed<span id="c-comp">0</span></div>
+    <div class="card">Failed<span id="c-fail">0</span></div>
+  </div>
+
+  <div id="log"></div>
+
+  <script>
+    const ws = new WebSocket("ws://127.0.0.1:5003");
+    const logEl = document.getElementById("log");
+    const connEl = document.getElementById("conn");
+
+    function setStats(s) {
+      document.getElementById("c-total").textContent = s.total;
+      document.getElementById("c-active").textContent = s.active;
+      document.getElementById("c-comp").textContent = s.completed;
+      document.getElementById("c-fail").textContent = s.failed;
+    }
+
+    function addRow(it) {
+      const d = document.createElement("div");
+      d.className = "row";
+      d.innerHTML = `[${it.time}] <span class="ev ${it.event}">${it.event}</span> [${it.job_id}] ${it.message}`;
+      logEl.prepend(d);
+    }
+
+    ws.onopen = () => { connEl.textContent = "Connected to ws://127.0.0.1:5003"; connEl.style.color = "#2ecc71"; };
+    ws.onclose = () => { connEl.textContent = "Disconnected"; connEl.style.color = "#e74c3c"; };
+    ws.onmessage = (e) => {
+      const data = JSON.parse(e.data);
+      if (data.stats) setStats(data.stats);
+      if (data.type === "init" && data.history) data.history.forEach(addRow);
+      if (data.type === "event" && data.item) addRow(data.item);
+    };
+  </script>
+</body>
+</html>

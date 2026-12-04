@@ -1,0 +1,60 @@
+[2026-12-04 12:54:04] [SERVER] [-] REST API listening on 127.0.0.1:5000
+[2026-12-04 12:54:04] [SERVER] [-] file transfer listening on 127.0.0.1:5001
+[2026-12-04 12:54:11] [SERVER] [35fc887fa04c] job created op=text_report file=ornek.txt
+[2026-12-04 12:54:11] [SERVER] [35fc887fa04c] upload ok file=ornek.txt size=0
+[2026-12-04 12:54:11] [SERVER] [35fc887fa04c] rpc start req=1e0a13453a22 op=text_report
+[2026-12-04 12:54:11] [SERVER] [35fc887fa04c] job completed report=text_report.json
+[2026-12-04 12:54:11] [SERVER] [35fc887fa04c] report downloaded file=text_report.json size=68
+[2026-12-04 12:54:11] [SERVER] [d77eb7317f6e] job created op=csv_summary file=ornek.csv
+[2026-12-04 12:54:11] [SERVER] [d77eb7317f6e] upload ok file=ornek.csv size=6595
+[2026-12-04 12:54:11] [SERVER] [d77eb7317f6e] rpc start req=89adda7f4a0f op=csv_summary
+[2026-12-04 12:54:11] [SERVER] [d77eb7317f6e] job failed: INVALID_UTF8 - CSV file is not valid UTF-8.
+[2026-12-04 12:56:10] [SERVER] [2bee4ee4695f] job created op=csv_summary file=ornek_utf8.csv
+[2026-12-04 12:56:10] [SERVER] [2bee4ee4695f] upload ok file=ornek_utf8.csv size=30
+[2026-12-04 12:56:10] [SERVER] [2bee4ee4695f] rpc start req=8a2a5254fd6a op=csv_summary
+[2026-12-04 12:56:10] [SERVER] [2bee4ee4695f] job completed report=csv_summary.json
+[2026-12-04 12:56:10] [SERVER] [2bee4ee4695f] report downloaded file=csv_summary.json size=238
+[2026-12-04 13:10:33] [SERVER] [88bc15b5bb78] job created op=text_report file=ornek.txt
+[2026-12-04 13:10:33] [SERVER] [88bc15b5bb78] upload ok file=ornek.txt size=0
+[2026-12-04 13:10:33] [SERVER] [88bc15b5bb78] rpc start req=dca19ef4f08d op=text_report
+[2026-12-04 13:10:33] [SERVER] [88bc15b5bb78] job completed report=text_report.json
+[2026-12-04 13:10:34] [SERVER] [88bc15b5bb78] report downloaded file=text_report.json size=68
+[2026-12-04 13:10:34] [SERVER] [7f7078fe3d60] job created op=csv_summary file=ornek_utf8.csv
+[2026-12-04 13:10:34] [SERVER] [7f7078fe3d60] upload ok file=ornek_utf8.csv size=30
+[2026-12-04 13:10:34] [SERVER] [7f7078fe3d60] rpc start req=8dc6d2fef5a0 op=csv_summary
+[2026-12-04 13:10:34] [SERVER] [7f7078fe3d60] job completed report=csv_summary.json
+[2026-12-04 13:10:34] [SERVER] [7f7078fe3d60] report downloaded file=csv_summary.json size=238
+[2026-12-04 13:18:12] [SERVER] [a61d27bb24f9] job created op=text_report file=ornek.txt
+[2026-12-04 13:18:12] [SERVER] [a61d27bb24f9] upload rejected size=11000000 > 10MiB
+[2026-12-04 13:18:12] [SERVER] [a61d27bb24f9] upload rejected sha256 mismatch
+[2026-12-04 13:18:12] [SERVER] [-] tcp proto err ('127.0.0.1', 52182): INVALID_JSON - Malformed JSON payload.
+[2026-12-04 13:24:30] [SERVER] [d7cae0d18636] job created op=text_report file=ornek.txt
+[2026-12-04 13:24:30] [SERVER] [f97e823e7ce8] job created op=csv_summary file=ornek_utf8.csv
+[2026-12-04 13:24:30] [SERVER] [d7cae0d18636] upload ok file=ornek.txt size=0
+[2026-12-04 13:24:30] [SERVER] [f97e823e7ce8] upload ok file=ornek_utf8.csv size=30
+[2026-12-04 13:24:30] [SERVER] [d7cae0d18636] rpc start req=4c51066002f3 op=text_report
+[2026-12-04 13:24:30] [SERVER] [f97e823e7ce8] rpc start req=496d76c9d30f op=csv_summary
+[2026-12-04 13:24:30] [SERVER] [d7cae0d18636] job completed report=text_report.json
+[2026-12-04 13:24:30] [SERVER] [f97e823e7ce8] job completed report=csv_summary.json
+[2026-12-04 13:24:31] [SERVER] [d7cae0d18636] report downloaded file=text_report.json size=68
+[2026-12-04 13:24:31] [SERVER] [f97e823e7ce8] report downloaded file=csv_summary.json size=238
+[2026-12-04 13:30:20] [SERVER] [-] REST API listening on 127.0.0.1:5000
+[2026-12-04 13:30:20] [SERVER] [-] file transfer listening on 127.0.0.1:5001
+[2026-12-04 13:30:36] [SERVER] [e59b0db2d7ff] job created op=text_report file=ornek.txt
+[2026-12-04 13:30:36] [SERVER] [e59b0db2d7ff] upload interrupted by disconnect ('127.0.0.1', 59957)
+[2026-12-04 14:04:24] [SERVER] [-] REST API listening on 127.0.0.1:5000
+[2026-12-04 14:04:24] [SERVER] [-] file transfer listening on 127.0.0.1:5001
+[2026-12-04 14:04:24] [SERVER] [-] WebSocket monitor listening on 127.0.0.1:5003
+[2026-12-04 14:06:15] [SERVER] [-] REST API listening on 127.0.0.1:5000
+[2026-12-04 14:06:15] [SERVER] [-] WebSocket monitor listening on 127.0.0.1:5003
+[2026-12-04 14:06:15] [SERVER] [-] file transfer listening on 127.0.0.1:5001
+[2026-12-04 14:06:22] [SERVER] [a88e32593745] job created op=text_report file=ornek.txt
+[2026-12-04 14:06:22] [SERVER] [a88e32593745] upload ok file=ornek.txt size=0
+[2026-12-04 14:06:22] [SERVER] [a88e32593745] rpc start req=f3de26d525ce op=text_report
+[2026-12-04 14:06:22] [SERVER] [a88e32593745] job completed report=text_report.json
+[2026-12-04 14:06:22] [SERVER] [a88e32593745] report downloaded file=text_report.json size=68
+[2026-12-04 14:06:22] [SERVER] [ddf67a1ec6bb] job created op=csv_summary file=ornek_utf8.csv
+[2026-12-04 14:06:22] [SERVER] [ddf67a1ec6bb] upload ok file=ornek_utf8.csv size=30
+[2026-12-04 14:06:22] [SERVER] [ddf67a1ec6bb] rpc start req=b9c82042d265 op=csv_summary
+[2026-12-04 14:06:22] [SERVER] [ddf67a1ec6bb] job completed report=csv_summary.json
+[2026-12-04 14:06:22] [SERVER] [ddf67a1ec6bb] report downloaded file=csv_summary.json size=238

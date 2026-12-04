@@ -1,0 +1,16 @@
+{
+  "data_row_count": 2,
+  "columns": [
+    {
+      "name": "name",
+      "non_empty_count": 2
+    },
+    {
+      "name": "score",
+      "value_count": 2,
+      "min": 70.0,
+      "max": 90.0,
+      "mean": 80.0
+    }
+  ]
+}
