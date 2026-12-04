@@ -1,68 +1,140 @@
 # Remote File Processing System (Project 03)
 
-I wrote this Python program for Project 03. It is a small system. It has a Flask API, a TCP file server, and a worker. I also made a console client and a web page to watch the jobs. You can start it easily.
+This project is a file processing system that I developed using Python. It consists of a Flask API, a TCP server and a separate worker. There is also a console client for sending files and a small web page where I can follow the jobs.
+
+I mainly built this project to understand how different parts of a system communicate with each other.
 
 ## Requirements
 
-You only need Python 3 and `flask` to run it:
+Python 3 is required. The only external library used in this project is Flask.
 
+To install it, run:
+
+```bash
 pip install flask
+```
 
+Other modules are included with Python, such as `socket`, `threading`, `hashlib`, `json`, `struct`, `base64`, `datetime` and `os`.
 
-That is all. I did not use any other packages. Everything else is just built-in Python (`socket`, `threading`, `hashlib`, `json`, `struct`, `base64`, `datetime`, `os`).
+## Project Files
 
-## Files
+Here is a short explanation of the files:
 
-- `api_server.py`: This is the main server. It runs the API on 5000. It also runs the file server on 5001 and the WebSocket on 5003. It keeps track of the jobs and writes to the log.
-- `rpc_worker.py`: The worker works on port 5002. The server sends a job to it. Then it runs `text_report` or `csv_summary` and saves the JSON file.
-- `client.py`: This is the console client. I use it to test the whole thing. It makes a job, sends the file, runs it, and waits. When it is done, it gets the report back.
-- `protocol.py`: Just some helper code. The server and the client use it to send JSON and files over TCP.
-- `monitor.html`: An HTML page for the browser. You can see the job numbers and logs here.
-- `data/server.log`: The log file that the server writes to.
+- `api_server.py`: The main server. It handles API requests, file transfers and WebSocket connections. It also keeps track of jobs and writes events to the log file.
+- `rpc_worker.py`: Receives jobs from the main server and processes the uploaded files. It supports `text_report` and `csv_summary`.
+- `client.py`: I use this file to communicate with the server. It can create jobs, upload files, start processing and download the results.
+- `protocol.py`: Contains the functions used for sending and receiving JSON messages and file data over TCP.
+- `monitor.html`: A simple web page that shows job information and server logs.
+- `data/server.log`: Stores server events and errors.
 
-## How to run
+## Running the Project
 
-1. First, start the worker with `python rpc_worker.py`. It listens on 5002.
-2. Next, start the main server with `python api_server.py`. It opens 5000 for the API, 5001 for TCP, and 5003 for the web page.
-3. If you want to watch the jobs, open `monitor.html` in a browser. It connects to `ws://127.0.0.1:5003` on its own.
-4. Now open a third terminal and run the client:
-   - `python client.py --list` shows the jobs you can run.
-   - `python client.py --op text_report --file ornek.txt` runs a text job.
-   - `python client.py --op csv_summary --file ornek_utf8.csv` runs a CSV job.
+The project uses different ports for its services, so I start the files in separate terminals.
 
-## How the API works
+**1. Start the worker**
 
-- `GET /api/operations`: Shows which jobs and file types work.
-- `POST /api/jobs`: Makes a new job. It starts in `WAITING_FOR_UPLOAD`.
-- `GET /api/jobs/<job_id>`: Shows where the job is right now.
-- `POST /api/jobs/<job_id>/run`: Tells the worker to start in the background.
-- `GET /api/jobs/<job_id>/result`: Gives back the JSON report when the job is done.
+```bash
+python rpc_worker.py
+```
 
-## Rules
+The worker listens on port 5002.
 
-- You can only use `.txt` files for `text_report`. For `csv_summary`, you must use `.csv` files.
-- The server does not accept files bigger than 10 MiB.
-- Every upload and download checks the SHA-256 hash. If it does not match, it fails.
-- You cannot run a job before you send the file. The server sends back HTTP 409.
-- If the client drops during an upload, the server deletes the half file. The job just stays in `WAITING_FOR_UPLOAD`.
+**2. Start the main server**
 
-## Protocol
+```bash
+python api_server.py
+```
 
-Every TCP message starts with a 4-byte length. Then a UTF-8 JSON object comes right after it. When you upload or download, the file bytes come right after the JSON header. For the web page on 5003, the server does a normal WebSocket handshake. When a job status changes, the server sends the new numbers and log to the page as JSON.
+This starts the API on port 5000, the TCP file server on port 5001 and the WebSocket service on port 5003.
 
-## Log file
+**3. Open the monitoring page**
 
-Each line in `data/server.log` looks like `[date time] [SERVER] [job_id] ...`. It logs when the server starts and when jobs are made. It also logs uploads, downloads, errors, and drops.
+Open `monitor.html` in a browser. It connects to the WebSocket server at:
 
-## Tests
+```text
+ws://127.0.0.1:5003
+```
 
-Screenshots:
+**4. Run the client**
 
-- T01.png (T01): I listed the ops with `GET /api/operations`. Then I made a new job and it started in `WAITING_FOR_UPLOAD`.
-- T02.png (T02): I sent `ornek.txt` over TCP so it turned `READY`. Then I ran it, waited until `COMPLETED`, and got the result.
-- T03.png (T03): Both `text_report` and `csv_summary` worked fine. You can see the worker, server, and client windows together.
-- T04.png (T04): I opened `csv_summary.json` in the downloads folder. It was the same as the API result.
-- T05.png (T05): I sent a bunch of bad requests (wrong op, fake job, bad file type, broken JSON, >10 MB file, wrong hash, run before upload). The server caught all of them. It did not crash and still gave HTTP 200 at the end. 
-- T06.png (T06): I ran two clients at the same time in two windows. Both got their own job IDs and pulled the right files.
-- T07.png (T07): I stopped the upload in the middle. The server deleted the broken file. The job stayed `WAITING_FOR_UPLOAD` and the server wrote this to `data/server.log`.
-- T08.png (T08): This is the bonus WebSocket page (`monitor.html`) on 5003.The numbers and logs changed on the screen while two jobs were working.
+Open another terminal and use one of these commands:
+
+```bash
+python client.py --list
+```
+
+Lists the available operations.
+
+```bash
+python client.py --op text_report --file ornek.txt
+```
+
+Runs the text processing operation.
+
+```bash
+python client.py --op csv_summary --file ornek_utf8.csv
+```
+
+Runs the CSV processing operation.
+
+## API Endpoints
+
+The API has five endpoints:
+
+- `GET /api/operations`: Returns the available operations and their supported file types.
+- `POST /api/jobs`: Creates a new job. Its initial status is `WAITING_FOR_UPLOAD`.
+- `GET /api/jobs/<job_id>`: Returns the current status of a job.
+- `POST /api/jobs/<job_id>/run`: Sends the job to the worker for processing.
+- `GET /api/jobs/<job_id>/result`: Returns the generated JSON report after processing is complete.
+
+## File Handling and Security
+
+There are a few restrictions when uploading files:
+
+- `text_report` accepts only `.txt` files.
+- `csv_summary` accepts only `.csv` files.
+- The maximum file size is 10 MiB.
+- SHA-256 is used to check uploaded and downloaded files.
+
+A job cannot start before its file has been uploaded. If someone tries to run it early, the API returns HTTP 409.
+
+I also handled interrupted uploads. If the client disconnects before the upload finishes, the server removes the incomplete file. The job remains in `WAITING_FOR_UPLOAD`, so it can be uploaded again.
+
+## Communication Protocol
+
+For TCP communication, I used a simple length-prefixed protocol.
+
+Each message starts with a 4-byte length field, followed by a UTF-8 encoded JSON object. During file transfers, the actual file data comes after the JSON header.
+
+The monitoring page uses a WebSocket connection. The server sends JSON messages to the browser whenever job information changes. This allows me to see the status and log updates without refreshing the page.
+
+## Logging
+
+The server writes its events to `data/server.log`.
+
+Each log entry contains the date, time, server information and related job ID.
+
+The log includes events such as:
+
+- Server startup
+- Job creation
+- File uploads and downloads
+- Processing errors
+- Interrupted connections
+
+This makes it easier to check what happened when something goes wrong.
+
+## Tests and Results
+
+I tested the system with different situations. The screenshots below show the results.
+
+- **T01:** I checked the available operations using `GET /api/operations`. Then I created a new job and checked that its status was `WAITING_FOR_UPLOAD`.
+- **T02:** I uploaded `ornek.txt` through TCP. The job status changed to `READY`. After starting the job, I waited for it to reach `COMPLETED` and retrieved the result.
+- **T03:** I tested both `text_report` and `csv_summary`. The screenshot shows the worker, server and client running at the same time.
+- **T04:** I opened the generated `csv_summary.json` file from the downloads folder and compared it with the API response.
+- **T05:** I tried several invalid requests, including an unsupported operation, a non-existing job, an incorrect file type, invalid JSON, a file larger than 10 MiB, an incorrect hash and running a job before uploading a file. The server handled these cases without crashing.
+- **T06:** I opened two clients at the same time. Both created separate jobs and received their own results.
+- **T07:** I interrupted a file upload before it finished. The server deleted the incomplete file, kept the job in `WAITING_FOR_UPLOAD` and recorded the event in the log.
+- **T08:** I tested the WebSocket monitoring page. Job numbers, statuses and logs were updated on the page while two jobs were running.
+
+Overall, I was able to test the main functions of the system, including file transfers, job processing, error handling and live monitoring.
